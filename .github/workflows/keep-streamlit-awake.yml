@@ -1,0 +1,29 @@
+name: Keep Streamlit demos awake
+
+on:
+  schedule:
+    # Toutes les 8 heures (UTC). Streamlit met une app en veille après ~12 h sans visite.
+    - cron: "0 */8 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Wake demos
+        run: python scripts/wake_streamlit.py
